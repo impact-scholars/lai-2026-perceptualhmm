@@ -37,8 +37,8 @@ project:
   keywords:
   - Perceptual Decision-Making
   - Hidden Markov Models
-  - Bounded Rationality
-  - Temporal Inertia
+  - State-space modelling
+  - Non-stationarity
   github: https://github.com/impact-scholars/lai-2026-perceptualhmm
   options:
     youtube: https://youtu.be/Sud1Lw9I3o4?t=1697
@@ -47,5 +47,5 @@ project:
     url: https://youtu.be/Sud1Lw9I3o4?t=1697
   bibliography:
   - impact_scholars.bib
-  date: '2026-06-16'
+  date: '2026-07-24'
   doi: 10.5281/zenodo.20714040

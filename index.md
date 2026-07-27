@@ -2,32 +2,21 @@
 title: Time-dependent strategy dynamics in a perceptual decision-making task
 
 abstract: |
-    Human perceptual estimation balances internal expectations with incoming sensory evidence. While static switching models demonstrate that observers alternate between discrete prior-dependent and evidence-tracking states, whether these transitions are time-independent or governed by dynamic, past-dependent cognitive momentum remains unclear. Using an input-driven Hidden Markov Model (HMM) fitted via the Expectation-Maximisation algorithm, we reanalysed human motion-direction estimates. Our dynamic model outperformed static variants by a large margin, revealing strong temporal inertia in strategy selection. Furthermore, transitions were actively modulated by trial-by-trial sensory coherence and spatial surprise, providing evidence for a boundedly rational brain that dynamically regulates state-dependent processing precision.
-
-parts:
-  zenodo_extra_description: |
-    Original submitted version (not yet revised).
-
+    Human perceptual estimation balances internal expectations with incoming sensory evidence. Although static switching models suggest that observers alternate between prior-dependent and evidence-tracking response modes, it remains unclear whether these switches are trial-independent or governed by dynamic, history-dependent cognitive states. The input-driven Hidden Markov Model (HMM) achieved lower held-out predictive negative log-likelihood than the static models on average, revealing that participants' strategy use contains temporally structured dependencies. Furthermore, fitted transition parameters further indicated that state transition probabilities varied by trial-by-trial motion coherence and the angular distance between stimulus and the prior mean, although these covariate effects vary across subjects.
 acknowledgments: |
-    This work was supported by the Impact Scholars Program.
+    This work was supported by the Impact Scholars Program. We acknowledge the contributions of team members Shiva Kamkar, Shima Javadi, Mohammad Basiri.
 data_availability: |
     Published via [Impact Scholars](https://github.com/impact-scholars/lai-2026-perceptualhmm); original [development repository](https://github.com/vicvic0227/victoria-lai-2026-perceptualhmm).
 ---
 
-:::{note}
-This manuscript is provided in its original submitted form and has not yet been revised following review. Any corrections or modifications resulting from the review process are not reflected in this version. A revised version will be made available after resubmission.
-:::
-
 # Introduction
 
-The current project used the NMA dataset for the perceptual dot motion decision-making task {cite:p}`LaquitaineSwitchingObserverHuman2018a`. In the original paper, the author proposed that the process of estimating the motion direction, the switching observer model was a better fit than the Bayesian observer model (the posterior distribution resulting from the observed percept in a particular trial by the prior), as the former provide more explanatory power to the phenomenon of the bimodality distribution of individuals’ estimates when the presented motion was very different from the constant prior experimental mean of  225˚. The experiment dissociates the effect of sensory evidence and priors by varying the  1) motion coherence–percentage of dots moving in the same direction, and 2) prior standard deviation – the strength of the presented dot distribution, and suggested that switching observers will switch between prior and evidence that depends on the two factors. For example, when motion coherence is low, subjects tend to choose estimates from the prior distribution, leading to a bias toward estimates near the prior, whereas an increase in prior standard deviation introduces greater variability in subjects’ estimates. 
+This project used the Neuromatch Academy perceptual dot-motion decision-making dataset{cite:p}`LaquitaineSwitchingObserverHuman2018a`. In this task, participants estimated the motion direction of random dots while two task variables were manipulated:  1) motion coherence (percentage of dots moving in the same direction), and 2) prior standard deviation (the sharpness of the presented dot distribution). A Bayesian observer integrates the noisy sensory measurement with the prior to form a single posterior estimate. In contrast, a switching observer selects between response modes, relying either on the prior mean or on the sensory evidence depending on their relative reliability. For example, when motion coherence is low, subjects tend to choose estimates from the prior distribution, leading to a bias toward estimates near the prior, whereas an increase in prior standard deviation introduces greater variability in subjects' estimates. Previous results have shown that the switching observer model yielded a better fit than the Bayesian observer model, as it could account for the bimodality distribution of individuals' estimates when the presented motion was very different from the constant prior experimental mean of  225˚. 
 
-However, they did not pursue the question further. Since the switching observer model assumes subjects switch between prior mean and sensory evidence based on their relative strength independently over time, we aim to examine whether switching behaviour is time-dependent and whether factors such as motion coherence can influence individuals' internal states during decision-making. Recent reviews have challenged the assumption that decision strategies are stable across trials and have shown that models that deploy non-stationary dynamics, such as discrete-state switches, provide greater explanatory power for human behaviour than some standard static models {cite:p}`GunawanTimeevolvingPsychologicalProcesses2022;uraiStructureUncoveredUnderstanding2026a`. To determine whether observers continuously integrate expectations and sensory evidence into a single percept while perceptual noise remains constant across trials, or whether they discretely switch between independent cognitive states, whether the switching is dependent on previous states and precision of sensory processing, we compared 3 models, Probabilistic Mixture model (PM), Weighted Mean model (WM) and the Hidden Markov Model.
+We aimed to test whether switching behaviour is time-dependent and whether task variables such as motion coherence influence participants' latent decision states. Recent reviews have challenged the assumption that decision strategies are stable across trials and have shown that models that deploy non-stationary dynamics, such as discrete-state switches, provide greater explanatory power for human behaviour than some standard static models {cite:p}`GunawanTimeevolvingPsychologicalProcesses2022;uraiStructureUncoveredUnderstanding2026a`. We therefore compared three models: Probabilistic Mixture model (PM), Weighted Mean model (WM) and an input-driven Hidden Markov Model.
 
-# Methods
-
-## Weighted Mean model with a global variance (WM) 
- Unlike a discrete-switching framework, this model assumes that on every trial t, the brain multiplicatively combines its internal structural expectation (the prior) with the incoming sensory evidence to form a unified, blended posterior mean. The relative contribution of sensory evidence versus prior is determined by a trial-by-trial linear predictor $w_{\text{evidence,t}}$ and $w_{\text{prior,t}}$, which passes through a standard logistic function:
+# Weighted Mean model with a global variance (WM) 
+ Unlike a discrete-switching framework, this model assumes that on every trial t, the brain combines the prior and sensory evidence into a single integrated estimate. The relative contribution of sensory evidence versus prior is determined by a logistic function of task covariates $w_{\text{evidence,t}}$ and $w_{\text{prior,t}}$
   $$w_{\text{evidence,t}} = \frac{1}{1 + \exp\left(-(b_0 + b_{\text{coh}} \cdot \text{coherence} + b_{\alpha} \cdot \alpha)\right)}$$ 
 
   $$w_{\text{prior,t}} = {1 - w_{\text{evidence,t}}}$$
@@ -38,11 +27,11 @@ i.e. the weight of selecting the evidence component on any given trial, $w_{\tex
 $$\mu_t = \text{atan2} \left( w_{\text{evidence}, t} \cdot \sin(\theta_{\text{evidence}, t}), w_{\text{prior}, t} + w_{\text{evidence}, t} \cdot \cos(\theta_{\text{evidence}, t}) \right)$$
 
 
-The likelihood was modelled as a single von Mises distribution centred on the circular weighted mean ($\mu_t$) of the prior $\theta_{\text{prior}, t}$ and evidence direction angle $\theta_{\text{evidence}, t}$, with a single shared concentration parameter kappa . The von Mises distribution is a circular equivalent of the Gaussian distribution:
-$$p(y_t \mid \mu_t, \kappa) = \frac{\exp(\kappa \cdot \cos(y_t - \mu_t))}{2\pi \cdot I_0(\kappa)}$$
+The likelihood was modelled as a single von Mises distribution centred on the circular weighted mean ($\mu_t$) of the prior $\theta_{\text{prior}, t}$ and evidence direction angle $\theta_{\text{evidence}, t}$, with a single shared concentration parameter $\kappa$. The von Mises distribution is the circular analogue of the Gaussian distribution.
+$$p(y_t \mid  \mu_t, \kappa) = \frac{\exp(\kappa \cdot \cos(y_t - \mu_t))}{2\pi \cdot I_0(\kappa)}$$
 
-## Probabilistic Mixture model (PM)
-Given evidence from the original paper that the switching prior sampling model provides a better fit, as some subjects were not certain about the prior mean, it would be better to model observations generated from two different von Mises distributions, with the likelihood of internal perceptual readout represented by two distributions centred on either displayed angle or the prior mean of 0. PM has the same model structure as WM, except that it assumes that the subject responds based on either the prior distribution with concentration prior or the evidence distribution with ev . Here, the weights wact as a coin flip to determine which distribution drives which response during that trial. We set the bounds of bcoh to be highly positive (10, 50), as we assume higher coherence drives the model to weight the physical evidence over the prior.
+# Probabilistic Mixture model (PM)
+The original switching observer account suggests that participants do not always integrate prior and sensory evidence into a single response. Instead, responses may be generated from one of two distributions: a prior-centred distribution or an evidence-centred distribution. PM has the same model structure as WM, except that it assumes that the subject responds based on either the prior-centred distribution with concentration $\kappa_{\text{prior}}$ or the evidence-centred distribution with concentration $\kappa_{\text{ev}}$. Here, the trial-wise evidence weight $w_e$ determines the probability that a response is generated from the evidence component rather than the prior component. We set the bounds of bcoh to be highly positive (10, 50), as we assume higher coherence drives the model to weight the physical evidence over the prior.
 
 Evidence Likelihood:  $$p_{\text{evidence}}(y_t) \sim \text{von Mises}(\alpha, \,  \kappa_{\text{ev}})$$
 Prior Likelihood: $$p_{\text{prior}}(y_t) \sim \text{von Mises}( 0.0, \, \kappa_{\text{prior}})$$
@@ -51,22 +40,22 @@ On any single trial, the overall probability density of observing response $y_t$
 $$p(y_t) = w_e \cdot p_{\text{evidence}}(y_t) + (1 - w_e) \cdot p_{\text{prior}}(y_t)$$
 
 
-Model comparisons yield $\Delta$ AIC = 21,417.9 and $\Delta$ BIC = 21,306.00 in favour of Reparameter 2, indicating that it is a better fit.
+In full-data fits, PM had lower AIC and BIC than WM by 21,417.9 and 21,306.0 ponts, respectively. More importantly, blocked leave-one-run-out cross-validation showed that PM reduced held-out NLL relative to WM by a mean of 0.1028 per trial, $t$(11)=4.57, p=0.0008. This indicates that participants' responses were better described by discrete probabilistic switching than by continuous weighted averaging.
 
-## Input-driven Hidden Markov Model
-Under reparameter 2 mode, the choice of switching on trial t  has zero historical memory and it is entirely unaffected by what the participant did on trial t-1. A Hidden Markov model enables the capture of internal mental states, such as mind-wandering, by assigning the most probable state to each trial in a session {cite:p}`AshwoodMiceAlternateDiscrete2022`. In our model, the two hidden states correspond to prior and evidence modes, which correspond to distinct decision-making strategies, parametrised by a set of GLM weights that describe how subjects weigh different task covariates to make a decision in each state. 
+# Input-driven Hidden Markov Model
+Despite that PM model allows responses to switch between prior-centred and evidence-centred components, it treats each trial as independent. In other words, the probability of relying on evidence on trial $t$ is not directly influenced by the participant's latent state on trial $t-1$. A Hidden Markov model enables the capture of internal mental states, such as mind-wandering, by inferring a posterior probability over latent states for each trial {cite:p}`AshwoodMiceAlternateDiscrete2022`. In our model, the two hidden states correspond to prior and evidence modes, which represent distinct decision-making strategies, and were parametrised by a set of GLM weights that describe how subjects weigh different task covariates to make a decision in each state. The model was fitted using the Expectation Maximization (EM) algorithm with a maximum of 50 iterations and 5 random initializations. The solution with highest converged log-likelihood was retained.
  
-### Latent State Transitions
-The transition is modelled using multinomial logistic regression. The discrete hidden states at time t are denoted as  $z_t \in \{1, \dots, K\}$ .  $z_t$ represents the discrete latent state at trial t, where $z_t$ =0  corresponds to the Prior state and $z_t$  = 1 represents the Evidence state.
+## Latent State Transitions
+The transition is modelled using multinomial logistic regression. The discrete hidden states at time t are denoted as  $z_t$, which represents the discrete latent state at trial t, where $z_t$ = 0  corresponds to the Prior state and $z_t$  = 1 represents the Evidence state.
 
 
-Given you are in the previous state $j$ with external input $u_t$, the exogenous input feature vector at trial $t$. In this paradigm, $u_t = [\theta_{\text{stim}}, \text{coherence}]^\top$, incorporating both structural sensory deviation and evidence strength. The probability of jumping from the current state $j$ to the next state $k$ is a softmax over all possible next states. Here, $\log P_{j,k}$ represents the baseline, unnormalized transition bias independent of external task inputs. The vector $w_{j,k}$ represents the transition weights (input coefficients) corresponding to target state $k$ when originating from state $j$. These weights determine how strongly motion coherence and stimulus orientation modulate and shift behavioral strategies.
+Given previous state $j$ the probability of transitioning to state $k$ depends on the trial-wise input vector $u_t$, and $u_t= [\theta_{\text{stim}}, \text{coherence}]^\top$ which includes the current displayed angle and three levels of motion coherence. Prior standard deviation was not included as a transition input because it was not directly visible to participants on a trial-by-trial basis. The probability of jumping from the current state $j$ to the next state $k$ is a softmax over all possible next states. Here, $V_{jk}$ represents the baseline, unnormalized transition bias independent of external task inputs. The vector $W_{k}$ represents the transition weights that depend on the destination state $k$. These weights determine how strongly motion coherence and stimulus orientation modulate and shift behavioral strategies.
 
-$$ \operatorname{Pr}(z_t = k \mid z_{t-1} = j, u_t) = \frac{\exp\left\{ \log P_{j,k} + w_{j,k}^\top u_t \right\}}{\sum_{k'=1}^K \exp\left\{ \log P_{j,k'} + w_{j,k'}^\top u_t \right\}} $$
+$$ \operatorname{Pr}(z_t = k \mid z_{t-1} = j, u_t) = \frac{\exp(V_{jk} + W_{k}^{\top} u_{t})}{\sum_{k'} \exp(V_{jk'} + W_{k'}^{\top} u_{t})} $$
 
-### Emission Likelihoods
+## Emission Likelihoods
 
-The model maps the continuous probability with observed behaviours during model estimation via the EM algorithm. The overall likelihood of response $y_t$ is evaluated as a mixture density. Specifically, the emission likelihoods are weighted by their posterior probabilities and marginalised across all latent states:
+The emission model links each latent state to a response distribution. The likelihood of observed response $y_t$ is obtained by marginalising over the latent states:
 $$p(y_t \mid u_{1:t}, y_{1:t-1}) = \sum_{k=0}^{1} p(y_t \mid z_t = k) \Pr(z_t = k \mid u_{1:t}, y_{1:t-1})$$
 
 
@@ -77,34 +66,41 @@ $$p(y_t \mid z_t = 1) = \text{von Mises}(y_t \mid \alpha, \kappa_{\text{ev}}) = 
 
 
 
-State 0 (Prior state) represents observations that cluster around 0, which is the prior mean and State 1 (Evidence state) represents those that cluster around the displayed stimulus angle.
+State 0 (Prior state) captures responses clustered around the prior mean, whereas State 1 (Evidence state) captures responses clustered around the displayed stimulus direction.
 
-```{raw:typst}
-#pagebreak(weak:true)
-```
+Leave-one-block-out cross validated predictive negative log likelihood of the first four blocks (each block contains around 200 trials) was compared across the three models. The HMM had lower held-out NLL than PM on average and for 10 of 12 participants (Mean difference per trial = 0.0677, $t$(11)=3.672, $p$< 0.001), although the size and direction of the difference varied across individuals. Self-transition probabilities were generally high, indicating persistent latent-state assignments, although the degree of persistence varied substantially across participants (@figure-param). This result suggests that strategy switching is not only discrete, as captured by the PM model, but also temporally structured (@modelcomparison1, @modelcomparison2). Subject level examples further illustrate this temporal structure. Our study extends the switching observer phenomenon by providing a temporal account for individual differences in strategy switching (@figure-main). We compared subjects who showed improved HMM model-fitting scores, with highest and lowest error among the first 4 blocks. Importantly, both subjects may look switch-like, but subject 10 has a more persistent pattern with higher task error than subject 3, which hints at a non-optimal evidence use.
 
-# Results and discussion
+In conclusion, this study demonstrated that human observers may not lie on a one-dimensional Bayesian-vs-switching axis. Some subjects show more adaptive patterns of arbitration between the two states along with the increase of motion coherence, whereas others show blockwise strategy states. Evidence-state persistence was not significantly correlated with mean absolute error across subjects, $r$=0.36, $p$=0.25, $n$=12. Future studies could explore more on the relationship of state transitions with subjects' behavior and disentangle the psychological meaning behind an 'evidence state': whether it involves a strategic exploration or merely task engagement.
 
-Results demonstrated a significant improvement of model fit of the input HMM compared with PM, AIC= 1996.22, BIC= 1772.32. While previous static models correctly identified that observers switch between discrete prior-dependent and evidence-dependent states, our work demonstrates that this switching is a dynamic, memory-retaining process driven by temporal inertia and actively updated by shifting covariates, such as motion coherence and large stimulus-angle deviations (@figure-param). Our study extends the switching observer phenomenon by providing a temporal account for individual differences in strategy switching that could account for the accuracy difference between the two, where subject 1 has a mean error rate of 29.38% and subject 10 has 67.17% error in the high difficulty block, respectively (@figure-main), implying these fluctuations discrepancies could reflect attentional allocation and that relying on priors with changing coherence might not be optimal.
+
+
 
 ```{figure} figures/figure1.png
 :name: figure-param
-:alt: Group-level parameter distributions from the HMM model
+:alt: Group-level parameter distributions from the input-driven HMM across subjects.
 
-Group-level parameter distributions from the HMM model: compared with coherence, alpha() has less weight on driving state transitions. Baseline transition probabilities P(0->1) indicated that, without strong coherence, subjects tend to stay at the prior state once they start relying on it to make decisions.
+Group-level parameter distributions from the input-driven HMM model across subjects, N=12. P(0->1) and P(1->1) at mean inputs represent the transition probabilities into the evidence state when the input variables are zero. P(0->1) reflects switching from the prior state to the evidence state, whereas P(1->1) reflects persistence in the evidence state. Input weights for coherence and alpha describe how these covariates modulate the probability of transitioning into the evidence state. Positive weights indicate that higher values of the covariate increase the tendency to enter or remain in the evidence state. The alpha weight has a higher median value than the coherence weight, suggesting that the displayed angle has a stronger association with transitioning into the evidence state than coherence. Kappa_prior and kappa_evidence are concentration parameters of the von Mises emission distributions. Higher median $\kappa_{\text{prior}}$ compared with $\kappa_{\text{ev}}$ suggested that prior state responses are more precise around the prior mean than responses assigned to the evidence state were around the stimulus angle; Red dashed lines indicate group medians. 
+```
+
+```{figure} figures/modelcomparisonpersubject.png
+:name: modelcomparison1
+:alt: Per-subject HMM-versus-PM model-fit improvement scores.
+While a majority of subjects showed an improvement in model fitting scores, Subjects 1, 6, 7, 9 demonstrated near-zero, negligible shifts, with subject 1 showing a negative improvement score of -7.2.
+```
+
+```{figure} figures/blockheldoutNLL.png
+:name: modelcomparison2
+:alt: Block held-out predictive negative log-likelihood across the three models.
+Block held out predictive negative log likelihood. Paired t-test results are shown. *p* < 0.001 \*\*\*, *p* < 0.01 \*\*, *p* < 0.05 \*
 ```
 
 
-One of our limitations is that we assumed that the behavioral variabilities were explained by kprior and kevidence that motor noises and random lapses are not modelled. Future studies could disentangle the psychological meaning behind a “prior state”: whether it involves a strategic exploration or merely disengagement.
 
-
-
-
-```{figure} figures/figure2.png
+```{figure} figures/subjecthmmcomparison.png
 :name: figure-main
-:alt: Modelled assigned/learned latent-state fluctuations across different runs and subjects
+:alt: Input-driven HMM latent-state probabilities for subjects 3 and 10.
 
-The plots show modelled assigned/learned latent-state fluctuations across different runs and subjects, denoted by the orange curve, P(evidence), and how these fluctuations are driven by coherence input sensitivity to transition (the coherence component of $w_{j,k}^\top u_t$ at time $t$).Under the same prior std (i.e., 80 degrees), which reflects significant task difficulty, some subjects, like subject 1, show time-dependent persistence in the evidence mode even though the coherence input has remained low across consecutive trials. In contrast, subject 10 shows more frequent state fluctuations following the input, with transitions to the prior mode immediately upon low coherence, and only stays in the evidence mode when coherence is high. 
+The plots show modelled input HMM latent-state probabilities of Subject 3 and 10, who had the lowest and the highest task error across the first four blocks. The orange curve indicates the probability of staying at the evidence state P(evidence). Higher prior standard deviation reflects higher task difficulty.
 
 
 
